@@ -11,7 +11,9 @@ S = 0.707
 ESC_MAX = 1712       # Max pulse width in microseconds
 ESC_MIN = 1288       # Min pulse width in microseconds
 ESC_NEUTRAL = 1500   # Neutral pulse width (arming signal)
-AMPERAGE_LIMIT = 22  # Max total amperage
+# Max total amperage  (not really useful due to the esc lacking telemetry components for current draw)
+AMPERAGE_LIMIT = 22
+# best we can do is limit the pwm values to reduce the current draw. could still be bad in the long term
 
 mixer = np.array([
     [S,  S,  0,  0,  0,  1],  # FL
@@ -57,7 +59,7 @@ class Thruster:
         input_arr = np.array(input_vector)
 
         # Matrix multiplication to calculate thruster force vectors
-        thruster_outputs = np.matmul(self.mixer, input_arr).T
+        thruster_outputs = np.matmul(input_arr, self.mixer.T)
 
         # Normalize outputs if any value exceeds absolute range of 1.0
         max_value = np.max(np.abs(thruster_outputs))
